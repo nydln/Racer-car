@@ -491,9 +491,11 @@ function updateBgm() {
     game.countdown <= CONFIG.countdown.goSeconds + 1 + BGM_LEAD;
 
   if (reachedOne) {
-    if (bgm.paused) bgm.play().catch(() => {});
+    if (bgm.paused) bgm.play().catch(() => {});   // mulai, atau lanjut dari posisi terakhir setelah pause
+  } else if (game.status === "paused") {
+    if (!bgm.paused) bgm.pause();                 // pause: musik berhenti, posisi lagu TETAP disimpan
   } else if (!bgm.paused || bgm.currentTime > 0) {
-    stopBgm();   // menu / pause / game over / hitungan 3-2: langsung mati
+    stopBgm();   // menu / game over / hitungan 3-2: mati dan diulang dari awal
   }
 }
 
@@ -940,7 +942,7 @@ function pauseGame() {
   if (game.status !== "playing") return;
 
   game.status = "paused";
-  stopBgm();   // BGM langsung mati saat pause
+  bgm.pause();   // BGM berhenti saat pause, posisi lagu disimpan (lanjut saat Resume)
   releaseAllKeys();
   showPanel("pause");
 }
