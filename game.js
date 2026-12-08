@@ -469,7 +469,7 @@ function updateEngineSound() {
 // ----- BGM (musik latar) -----
 // Mulai & looping saat hitungan mundur sampai angka "1", berhenti di menu / game over.
 const BGM_VOLUME = 0.2;   // 0 (sunyi) sampai 1 (keras)
-const bgm = new Audio("sound/BGM.mp3");
+const bgm = new Audio("Sound/BGM.mp3");
 bgm.loop = true;
 bgm.volume = BGM_VOLUME;
 bgm.preload = "auto";
