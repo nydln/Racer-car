@@ -1,0 +1,539 @@
+/* ==========================================================
+   Racer Car - neon synthwave / 2000s arcade racing styles
+   ========================================================== */
+
+/* ---------- Colors & variables (single dark neon theme) ---------- */
+:root {
+  --bg:      #05030f;
+  --panel:   #120a2a;
+  --ink:     #e8f6ff;
+  --muted:   #9a8fc7;
+  --road:    #14102e;
+  --accent:  #ff2d95;   /* hot magenta */
+  --accent2: #00e5ff;   /* cyan */
+  --good:    #39ff14;
+  --bad:     #ff1744;
+  --coin:    #ffd400;
+
+  --font: "Orbitron", "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+
+  /* safe for phone screens with a notch / bottom bar */
+  box-sizing: border-box;
+  padding-top: env(safe-area-inset-top, 0px);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  color-scheme: dark;
+}
+
+/* ---------- Page basics ---------- */
+* { box-sizing: border-box; }
+
+[hidden] { display: none !important; }
+
+html, body { height: 100%; margin: 0; }
+
+body {
+  display: flex;
+  justify-content: center;
+  background:
+    radial-gradient(ellipse at 50% 0%, rgba(255, 45, 149, 0.18), transparent 60%),
+    var(--bg);
+  color: var(--ink);
+  font-family: var(--font);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+button { font: inherit; cursor: pointer; }
+
+/* ---------- Main layout ---------- */
+#wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+  max-width: 440px;
+  height: 100%;
+  padding: 8px;
+}
+
+#arena {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  min-height: 0;
+}
+
+/* The glowing frame: canvas, HUD and every menu live inside it */
+#stage {
+  position: relative;
+  height: 100%;
+  max-width: 100%;
+  aspect-ratio: 400 / 640;
+  overflow: hidden;
+  background: var(--road);
+  border: 3px solid var(--accent2);
+  border-radius: 14px;
+  box-shadow:
+    0 0 0 2px var(--bg),
+    0 0 22px rgba(0, 229, 255, 0.55),
+    0 0 60px rgba(255, 45, 149, 0.28);
+}
+
+#game-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* ---------- HUD over the track ---------- */
+#hud {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: start;
+  padding: 8px 12px 26px;
+  pointer-events: none;
+  background: linear-gradient(to bottom, rgba(5, 3, 15, 0.9), rgba(5, 3, 15, 0));
+}
+
+.stat {
+  display: flex;
+  flex-direction: column;
+}
+
+.stat-score { align-items: flex-start; }
+.stat-time  { align-items: center; }
+.stat-coins { align-items: flex-end; }
+
+.stat small,
+.chip small,
+.result-item small,
+.cp small {
+  display: block;
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: var(--accent2);
+}
+
+.stat b,
+.chip b,
+.result-item b,
+.cp b {
+  font-size: 20px;
+  font-style: italic;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 10px rgba(0, 229, 255, 0.7);
+}
+
+.stat-time b {
+  font-size: 34px;
+  line-height: 1;
+  color: var(--coin);
+  text-shadow: 0 0 12px rgba(255, 212, 0, 0.8);
+}
+
+.stat-coins b { color: var(--coin); text-shadow: 0 0 10px rgba(255, 212, 0, 0.6); }
+
+/* Time turns red and pulses when almost out */
+#hud-time.low {
+  color: var(--bad);
+  text-shadow: 0 0 14px var(--bad);
+  animation: pulse 0.5s steps(2) infinite;
+}
+
+@keyframes pulse { 50% { opacity: 0.35; } }
+
+/* ---------- Segmented checkpoint-distance bar ---------- */
+#topbar {
+  position: absolute;
+  top: 60px;
+  left: 12px;
+  right: 12px;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: none;
+}
+
+#progress-bar {
+  position: relative;
+  flex: 1;
+  height: 14px;
+  overflow: hidden;
+  background: rgba(5, 3, 15, 0.8);
+  border: 2px solid var(--accent2);
+  border-radius: 4px;
+  box-shadow: 0 0 8px rgba(0, 229, 255, 0.5);
+}
+
+#progress-fill {
+  display: block;
+  width: 0%;
+  height: 100%;
+  background: linear-gradient(to right, var(--accent2), var(--accent));
+  box-shadow: 0 0 10px var(--accent);
+  transition: width 0.15s;
+}
+
+/* Cuts the bar into 10 glowing segments */
+#progress-bar::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    90deg,
+    transparent 0 calc(10% - 3px),
+    #05030f calc(10% - 3px) 10%
+  );
+}
+
+.cp {
+  flex: none;
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.cp b { font-size: 16px; color: var(--accent); text-shadow: 0 0 10px rgba(255, 45, 149, 0.8); }
+
+/* ---------- Menu screens ---------- */
+#overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: rgba(5, 3, 15, 0.72);
+}
+
+/* The main menu fully covers the stage */
+body[data-screen="menu"] #overlay {
+  padding: 0;
+  background: none;
+}
+
+body[data-screen="menu"] :is(#hud, #topbar, #touch-controls),
+body[data-screen="garage"] :is(#hud, #topbar, #touch-controls) {
+  display: none;
+}
+
+.overlay-box {
+  width: 100%;
+  max-width: 320px;
+  max-height: 100%;
+  overflow-y: auto;
+  padding: 18px;
+  text-align: center;
+  background: rgba(18, 10, 42, 0.96);
+  border: 3px solid var(--accent2);
+  border-radius: 6px;
+  box-shadow: 0 0 24px rgba(0, 229, 255, 0.45), 6px 6px 0 var(--accent);
+}
+
+.overlay-box h1 {
+  margin: 0 0 8px;
+  font-size: 26px;
+  font-style: italic;
+  font-weight: 900;
+  line-height: 1.1;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 0 14px var(--accent), 2px 2px 0 var(--accent);
+}
+
+.overlay-box p {
+  margin: 8px 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.overlay-box .wallet b { color: var(--coin); }
+
+.stat-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin: 12px 0 4px;
+}
+
+/* Small boxed numbers (menu chips and result boxes) */
+.chip,
+.result-item {
+  background: rgba(18, 10, 42, 0.85);
+  border: 2px solid var(--accent2);
+  border-radius: 4px;
+  box-shadow: 0 0 10px rgba(0, 229, 255, 0.45);
+}
+
+.chip { padding: 5px 10px; text-align: left; }
+.result-item { padding: 8px; }
+.chip b { font-size: 18px; }
+.result-item b { font-size: 24px; }
+
+.chip.highlight,
+.result-item.highlight {
+  color: #1a0536;
+  background: linear-gradient(135deg, var(--coin), #ff9100);
+  border-color: #fff4b0;
+  box-shadow: 0 0 14px rgba(255, 212, 0, 0.6);
+}
+
+.chip.highlight small,
+.result-item.highlight small { color: #1a0536; }
+.chip.highlight b,
+.result-item.highlight b { text-shadow: none; }
+
+/* ---------- Arcade buttons (bevelled, press down) ---------- */
+.btn {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  padding: 10px 20px;
+  font-size: 17px;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
+  background: linear-gradient(to bottom, #ff6bb8 0%, var(--accent) 45%, #c4126b 100%);
+  border: 3px solid #fff;
+  border-radius: 6px;
+  box-shadow: 0 5px 0 #7a0a40, 0 0 18px rgba(255, 45, 149, 0.6);
+  transition: transform 0.06s, box-shadow 0.06s;
+}
+
+.btn.secondary {
+  background: linear-gradient(to bottom, #35d9ff 0%, #0aa9d6 45%, #066c91 100%);
+  box-shadow: 0 5px 0 #03405a, 0 0 18px rgba(0, 229, 255, 0.55);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(4px);
+  box-shadow: 0 1px 0 #7a0a40, 0 0 12px rgba(255, 45, 149, 0.6);
+}
+
+.btn.secondary:active:not(:disabled) {
+  box-shadow: 0 1px 0 #03405a, 0 0 12px rgba(0, 229, 255, 0.55);
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  filter: grayscale(0.6);
+  cursor: not-allowed;
+}
+
+/* ---------- Garage ---------- */
+#garage-canvas {
+  display: block;
+  margin: 8px auto;
+  background:
+    linear-gradient(to bottom, rgba(255, 45, 149, 0.15), transparent),
+    var(--road);
+  border: 3px solid var(--accent);
+  border-radius: 6px;
+  box-shadow: 0 0 16px rgba(255, 45, 149, 0.5);
+}
+
+.style-switch {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.style-switch b {
+  display: block;
+  font-size: 18px;
+  font-style: italic;
+  text-transform: uppercase;
+}
+
+.style-switch small {
+  font-size: 10px;
+  color: var(--muted);
+}
+
+.arrow {
+  width: 40px;
+  height: 40px;
+  font-size: 14px;
+  color: var(--accent2);
+  background: rgba(5, 3, 15, 0.8);
+  border: 2px solid var(--accent2);
+  border-radius: 4px;
+  box-shadow: 0 0 10px rgba(0, 229, 255, 0.45);
+}
+
+#swatches {
+  display: flex;
+  justify-content: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+
+.swatch {
+  position: relative;
+  width: 38px;
+  height: 38px;
+  font-size: 14px;
+  line-height: 1;
+  border: 3px solid var(--ink);
+  border-radius: 50%;
+}
+
+.swatch.selected {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+  box-shadow: 0 0 14px var(--accent);
+}
+
+.swatch.locked::after {
+  content: "🔒";
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.5);
+  border-radius: 50%;
+}
+
+.swatch:disabled { cursor: default; }
+
+#color-name {
+  min-height: 20px;
+  margin: 6px 0 0;
+}
+
+/* ---------- Touch buttons ---------- */
+#touch-controls {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr) auto;
+  gap: 8px;
+}
+
+.touch-btn {
+  padding: 12px 0;
+  font-size: 16px;
+  font-weight: 900;
+  font-style: italic;
+  text-transform: uppercase;
+  color: var(--accent2);
+  background: rgba(18, 10, 42, 0.9);
+  border: 2px solid var(--accent2);
+  border-radius: 6px;
+  box-shadow: 0 0 12px rgba(0, 229, 255, 0.45);
+}
+
+.touch-btn.pressed {
+  color: #fff;
+  background: var(--accent);
+  border-color: #fff;
+  box-shadow: 0 0 18px var(--accent);
+}
+
+.pause-btn {
+  padding-left: 16px;
+  padding-right: 16px;
+  color: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 12px rgba(255, 45, 149, 0.45);
+}
+
+/* Keyboard focus stays visible */
+.btn:focus-visible,
+.arrow:focus-visible,
+.swatch:focus-visible,
+.touch-btn:focus-visible {
+  outline: 3px solid var(--coin);
+  outline-offset: 2px;
+}
+
+/* Touch buttons are hidden on wide screens (desktop) */
+@media (min-width: 700px) {
+  #touch-controls { display: none; }
+}
+
+/* ==========================================================
+   Main menu
+   ========================================================== */
+
+.menu-screen {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  width: 100%;
+  height: 100%;
+  padding: 20px;
+  overflow: hidden;
+  background: linear-gradient(to bottom, #1a0536 0%, #3b0a5c 38%, #0a0620 75%);
+}
+
+/* Dark shading at the top and bottom so text stays readable */
+.menu-screen::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(
+    to bottom,
+    rgba(0, 0, 0, 0.35),
+    rgba(0, 0, 0, 0) 35%,
+    rgba(0, 0, 0, 0.55)
+  );
+}
+
+/* Best score and coins at the top right */
+.menu-stats {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  display: flex;
+  gap: 8px;
+}
+
+.menu-heading,
+#menu-car,
+.menu-buttons {
+  position: relative;
+  z-index: 2;
+}
+
+.menu-heading { text-align: center; }
+
+.menu-title {
+  margin: 0;
+  font-size: clamp(30px, 9.5vw, 44px);
+  font-style: italic;
+  font-weight: 900;
+  line-height: 1;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: #fff;
+  text-shadow: 0 4px 0 var(--accent), 0 0 22px rgba(0, 229, 255, 0.9);
+}
+
+#menu-car {
+  display: block;
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.6)) drop-shadow(0 0 14px rgba(0, 229, 255, 0.45));
+}
+
+.menu-buttons { width: min(280px, 100%); }

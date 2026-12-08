@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Racer Car</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <div id="wrap">
+
+    <!-- Race arena: game canvas + HUD + all menu screens (one shared frame) -->
+    <div id="arena">
+      <div id="stage">
+        <canvas id="game-canvas" width="400" height="640"></canvas>
+
+        <!-- HUD drawn directly over the track, arcade style -->
+        <div id="hud">
+          <div class="stat stat-score"><small>Score</small><b id="hud-score">0</b></div>
+          <div class="stat stat-time"><small>Time</small><b id="hud-time">0</b></div>
+          <div class="stat stat-coins"><small>Coins</small><b id="hud-coins">0</b></div>
+        </div>
+
+        <!-- Segmented checkpoint-distance bar + checkpoint counter -->
+        <div id="topbar">
+          <div id="progress-bar" title="Distance to checkpoint"><i id="progress-fill"></i></div>
+          <div class="cp"><small>CP</small><b id="hud-stage">0</b></div>
+        </div>
+
+        <div id="overlay">
+
+          <!-- Main menu -->
+          <section id="panel-menu" class="menu-screen">
+            <div class="menu-road" aria-hidden="true"></div>
+
+            <div class="menu-stats">
+              <div class="chip highlight"><small>High score</small><b id="menu-best">0</b></div>
+              <div class="chip"><small>Coins</small><b id="menu-coins">0</b></div>
+            </div>
+
+            <div class="menu-heading">
+              <h1 class="menu-title">Racer Car</h1>
+            </div>
+            <canvas id="menu-car" width="150" height="190"></canvas>
+
+            <div class="menu-buttons">
+              <button id="play-button" class="btn">Play</button>
+              <button id="garage-button" class="btn secondary">Garage</button>
+            </div>
+          </section>
+
+          <!-- Garage -->
+          <section id="panel-garage" class="overlay-box" hidden>
+            <h1>Garage</h1>
+            <p class="wallet">Your coins: <b id="garage-coins">0</b></p>
+
+            <canvas id="garage-canvas" width="160" height="200"></canvas>
+
+            <div class="style-switch">
+              <button id="style-prev" class="arrow" aria-label="Previous style">◀</button>
+              <div>
+                <b id="style-name"></b>
+                <small id="style-status"></small>
+              </div>
+              <button id="style-next" class="arrow" aria-label="Next style">▶</button>
+            </div>
+
+            <div id="swatches"></div>
+            <p id="color-name"></p>
+
+            <button id="garage-action" class="btn"></button>
+            <button id="garage-back" class="btn secondary">Back</button>
+          </section>
+
+          <!-- Pause -->
+          <section id="panel-pause" class="overlay-box" hidden>
+            <h1>Paused</h1>
+            <p>The race is stopped. The road and all cars stay still until you resume.</p>
+            <button id="resume-button" class="btn">Resume</button>
+            <button id="pause-menu-button" class="btn secondary">Main menu</button>
+          </section>
+
+          <!-- Game over -->
+          <section id="panel-over" class="overlay-box" hidden>
+            <h1 id="over-title"></h1>
+            <p id="over-message"></p>
+            <div class="stat-grid">
+              <div class="result-item"><small>Score</small><b id="result-score">0</b></div>
+              <div class="result-item highlight"><small>High score</small><b id="result-best">0</b></div>
+            </div>
+            <button id="restart-button" class="btn">Play again</button>
+            <button id="over-menu-button" class="btn secondary">Main menu</button>
+          </section>
+
+        </div>
+      </div>
+    </div>
+
+    <!-- Touch controls for mobile -->
+    <div id="touch-controls">
+      <button class="touch-btn" data-key="left"  aria-label="Left">◀</button>
+      <button class="touch-btn" data-key="right" aria-label="Right">▶</button>
+      <button class="touch-btn" data-key="down"  aria-label="Brake">Brake</button>
+      <button id="touch-pause" class="touch-btn pause-btn" aria-label="Pause">II</button>
+    </div>
+
+  </div>
+
+  <script src="game.js"></script>
+</body>
+</html>
